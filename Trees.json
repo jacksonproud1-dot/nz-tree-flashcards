@@ -1,0 +1,47 @@
+import requests, io, base64, json, time
+from PIL import Image
+
+species = [
+    ("Pōhutukawa", "Metrosideros excelsa"),
+    ("Rimu", "Dacrydium cupressinum"),
+    ("Kauri", "Agathis australis"),
+    ("Māhoe", "Melicytus ramiflorus"),
+    ("Kōwhai", "Sophora microphylla"),
+    ("Tōtara", "Podocarpus totara"),
+    ("Kahikatea", "Dacrycarpus dacrydioides"),
+    ("Mānuka", "Leptospermum scoparium"),
+    ("Rewarewa", "Knightia excelsa"),
+    ("Puriri", "Vitex lucens"),
+    ("Radiata pine", "Pinus radiata"),
+    ("Silver birch", "Betula pendula"),
+    ("London plane", "Platanus × acerifolia"),
+    ("English oak", "Quercus robur"),
+    ("Eucalyptus", "Eucalyptus globulus"),
+    ("Maple", "Acer pseudoplatanus"),
+    ("Willow", "Salix babylonica"),
+    ("Cherry", "Prunus serrulata"),
+    ("Poplar", "Populus deltoides"),
+    ("Magnolia", "Magnolia grandiflora"),
+]
+
+def get_image(term):
+    url="https://commons.wikimedia.org/w/api.php"
+    p={"action":"query","format":"json","generator":"search","gsrsearch":f"{term} tree","gsrlimit":1,
+       "prop":"imageinfo","iiprop":"url"}
+    try:
+        r=requests.get(url,params=p,timeout=15).json()
+        pages=r.get("query",{}).get("pages",{})
+        for p in pages.values():
+            if "imageinfo" in p:
+                return p["imageinfo"][0]["url"]
+    except: return None
+
+deck=[]
+for common,bot in species:
+    img=get_image(bot) or get_image(common)
+    if img: deck.append({"common":common,"botanical":bot,"image":img})
+    time.sleep(0.3)
+
+with open("trees.json","w",encoding="utf-8") as f:
+    json.dump(deck,f,ensure_ascii=False,indent=2)
+print("✅ Created trees.json with",len(deck),"entries.")
